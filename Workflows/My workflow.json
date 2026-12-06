@@ -1,0 +1,1184 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Recent user reviews",
+        "formDescription": "Upload a manually collected CSV of public feedback. Required headers (exact): review_id, source, source_type, review_text. Recommended: date (YYYY-MM-DD), source_url. Optional: rating. source_type must be customer_review or investor_discussion. Rows with missing required fields are rejected and listed with row numbers.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Recent user Reviews",
+              "fieldType": "file",
+              "acceptFileTypes": ".csv"
+            }
+          ]
+        },
+        "options": {
+          "path": ""
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -2208,
+        208
+      ],
+      "id": "1a379816-e3a4-4fd6-b5a4-71920f75572c",
+      "name": "On form submission",
+      "webhookId": "26a63584-8b9e-48fd-8ff9-7672d7cd7569"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "=Recent_user_Reviews",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -1952,
+        240
+      ],
+      "id": "20e496d8-5d52-43af-a7ac-20ce62735408",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "review_id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        -1504,
+        240
+      ],
+      "id": "e57577b7-9307-4900-90f2-7467fd21350d",
+      "name": "Remove Duplicates",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.8-27b",
+        "options": {
+          "maxTokensToSample": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        432
+      ],
+      "id": "6d4b6117-f0eb-4a77-9ddb-0b67611ab1af",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "mYtMLdukuxESxgQP",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-4-neon",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        416
+      ],
+      "id": "a435f103-d479-4df4-a4f2-27606e485c0a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "zASQYb7ie7TfoAsK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "Reviews",
+        "columns": {
+          "column": [
+            {
+              "name": "report_date"
+            },
+            {
+              "name": "report_title"
+            },
+            {
+              "name": "report_content"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -2208,
+        -128
+      ],
+      "id": "5b317f21-dcfe-4128-aa72-19f718705c99",
+      "name": "Create a data table"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "I8NFsSm6S9wOsvn3",
+          "mode": "list",
+          "cachedResultName": "Reviews",
+          "cachedResultUrl": "/projects/7uP8RWhAlYEwknJW/datatables/I8NFsSm6S9wOsvn3"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "report_date": "={{ $now.toISODate() }}",
+            "report_title": "={{ $json.title }}",
+            "report_content": "={{ $json.report }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "report_date",
+              "displayName": "report_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "report_title",
+              "displayName": "report_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "report_content",
+              "displayName": "report_content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        208
+      ],
+      "id": "104b391b-ff67-4dee-91c3-c9d1b767559a",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        608
+      ],
+      "id": "33161d32-c646-4e9a-be51-0a8cd6959426",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "mYtMLdukuxESxgQP",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search the web for authoritative information about the specific mutual fund fee or charge identified in the customer review analysis.\n\nPrioritize official sources from:\n- SEBI (sebi.gov.in)\n- AMFI (amfiindia.com)\n- HDFC Mutual Fund (hdfcfund.com)\n\nResearch the fee's:\n1. Official definition and purpose.\n2. How it is calculated or applied.\n3. When it is charged, if applicable.\n4. Whether it is deducted from NAV or charged separately.\n5. Relevant investor disclosures or regulatory guidance.\n\nReturn source URLs, page titles, relevant supporting information, and publication or update dates where available.\n\nUse only information supported by the retrieved sources. Do not invent rates, rules, or regulatory conditions. Clearly state when information cannot be verified from official sources.\n\nThis tool is for web research only. Do not attempt to create documents, send emails, or call unrelated tools.",
+        "query": "={{\n  \"Official SEBI AMFI HDFC Mutual Fund information about \" +\n  ($json.most_misunderstood_fee?.fee_type || \"mutual fund fees\") +\n  \" definition, calculation, applicable charges, and investor disclosure\"\n}}",
+        "topic": "finance",
+        "searchDepth": "advanced",
+        "includeAnswer": "basic",
+        "includeDomains": "sebi.gov.in, amfiindia.com, hdfcfund.com",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        608
+      ],
+      "id": "5221f90d-0947-448b-81e8-9f772e955c3b",
+      "name": "Search the web in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "UlrbKXO8lA3d26pS",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// 1. GET FINAL REPORT SEGMENTER OUTPUT\n// ==========================================\n\nconst reportInput = $('Final Report Segmenter').first().json;\n\nconst raw = reportInput.output ?? reportInput.report_content ?? reportInput;\n\nlet data;\n\nif (typeof raw === 'string') {\n  const cleaned = raw\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/i, '')\n    .replace(/\\s*```$/, '')\n    .trim();\n\n  data = JSON.parse(cleaned);\n} else {\n  data = raw;\n}\n\nif (!data || typeof data !== 'object') {\n  throw new Error('Could not retrieve valid report data from Final Report Segmenter');\n}\n\n// ==========================================\n// 2. GET WEEKLY PRODUCT PULSE\n// ==========================================\n\nconst pulse = data.weekly_product_pulse;\n\nif (!pulse) {\n  throw new Error('weekly_product_pulse was not found in Final Report Segmenter output');\n}\n\n// ==========================================\n// 3. COLLECT WEEKLY PULSE TEXT\n// ==========================================\n\nconst textParts = [\n  pulse.summary,\n\n  ...(pulse.top_themes || []).flatMap(theme => [\n    theme.theme,\n    theme.description,\n    theme.observation\n  ]),\n\n  ...(pulse.supporting_quotes || []).map(quote =>\n    typeof quote === 'string' ? quote : quote.quote\n  ),\n\n  ...(pulse.key_observations || []).map(observation =>\n    typeof observation === 'string'\n      ? observation\n      : observation.observation || observation.description\n  ),\n\n  ...(pulse.current_signals || []).map(signal =>\n    typeof signal === 'string' ? signal : signal.description\n  ),\n\n  ...(pulse.action_ideas || []).flatMap(action => [\n    action.action,\n    action.customer_issue,\n    action.reason\n  ])\n];\n\nconst pulseText = textParts.filter(Boolean).join(' ');\n\nconst wordCount = pulseText\n  .trim()\n  .split(/\\s+/)\n  .filter(Boolean)\n  .length;\n\n// ==========================================\n// 4. GET TAVILY SEARCH RESULTS\n// ==========================================\n\nconst tavilyItems = $('Search the web').all();\n\nconst tavilySources = tavilyItems.flatMap(item => {\n  const result = item.json;\n\n  if (Array.isArray(result.results)) {\n    return result.results;\n  }\n\n  return result.url ? [result] : [];\n});\n\n// ==========================================\n// 5. FORMAT OFFICIAL SOURCES\n// ==========================================\n\nconst sources = tavilySources.map(source => ({\n  title: source.title || 'Untitled source',\n  url: source.url || '',\n  relevant_information: source.content || '',\n  relevance_score: source.score ?? null\n}));\n\nconst research = {\n  research_topic: data.fee_explainer?.identified_fee || 'TER / BER',\n\n  research_date: new Date().toISOString(),\n\n  key_correction:\n    'BER stands for Base Expense Ratio, not Benchmark Expense Ratio.',\n\n  sources\n};\n\n// ==========================================\n// 6. COMBINE REPORT AND RESEARCH\n// ==========================================\n\nconst researchText = sources.length\n  ? sources.map((source, index) =>\n      `${index + 1}. ${source.title}\\n` +\n      `URL: ${source.url}\\n` +\n      `Finding: ${source.relevant_information}`\n    ).join('\\n\\n')\n  : 'No official research sources were returned.';\n\nconst combinedReportContent =\n  `${pulseText}\\n\\n` +\n  `OFFICIAL SOURCE RESEARCH\\n\\n` +\n  `${researchText}\\n\\n` +\n  `IMPORTANT TERMINOLOGY CORRECTION\\n` +\n  `${research.key_correction}`;\n\n// ==========================================\n// 7. RETURN COMBINED OUTPUT\n// ==========================================\n\nreturn [{\n  json: {\n    ...data,\n\n    Report_title: 'Weekly Product Pulse',\n\n    Report_content: combinedReportContent,\n\n    weekly_pulse_text: pulseText,\n\n    weekly_pulse_word_count: wordCount,\n\n    within_word_limit: wordCount <= 250,\n\n    word_limit: 250,\n\n    official_research: research\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        192
+      ],
+      "id": "a40cdcc3-0ff5-4dc2-a217-8a0fa4146b38",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "51980QzyB8ySHMp4",
+          "mode": "list",
+          "cachedResultName": "Weekly_Product_Pulse_Approvals",
+          "cachedResultUrl": "/projects/7uP8RWhAlYEwknJW/datatables/51980QzyB8ySHMp4"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Within_word_limit": true,
+            "Report_Date": "={{ $now.toISO() }}\n",
+            "Report_title": "Weekly Product Pulse",
+            "Report_content": "={{ JSON.stringify($json, null, 2)}}",
+            "Word_count": "={{ $json.weekly_pulse_word_count }}",
+            "Status": "={{ $json.within_word_limit }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Report_Date",
+              "displayName": "Report_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Report_title",
+              "displayName": "Report_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Report_content",
+              "displayName": "Report_content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Word_count",
+              "displayName": "Word_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Within_word_limit",
+              "displayName": "Within_word_limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Approval_notes",
+              "displayName": "Approval_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        192
+      ],
+      "id": "1c6b79cb-0552-4783-8ca5-3df7ce1ed67b",
+      "name": "Insert row1"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "fromEmail": "vickeyb7@gmail.com",
+        "toEmail": "=vickeyb7@gmail.com",
+        "subject": "Weekly Product Pulse",
+        "message": "=\n{{ (() => {\n  const raw = String($json.approval_email_html ?? '');\n\n  const escapeHtml = (value) => String(value ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n\n  const inlineFormat = (value) => {\n    let text = escapeHtml(value);\n    text = text.replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>');\n    text = text.replace(/\\*(.*?)\\*/g, '<em>$1</em>');\n    return text;\n  };\n\n  // Convert JSON theme objects embedded inside HTML list items\n  const formatThemeObjects = (html) => {\n    return html.replace(\n      /<li\\b[^>]*>\\s*(?:&quot;|\")?\\s*(\\{[\\s\\S]*?\\})\\s*<\\/li>/gi,\n      (match, jsonText) => {\n        try {\n          const theme = JSON.parse(\n            jsonText\n              .replace(/&quot;/g, '\"')\n              .replace(/&amp;/g, '&')\n          );\n\n          if (!theme.theme_name) return match;\n\n          return `\n            <li style=\"list-style:none;margin:12px 0;padding:14px;background:#f5f7fa;border-radius:6px;\">\n              <strong style=\"color:#17365d;font-size:15px;\">\n                ${escapeHtml(theme.theme_name)}\n              </strong>\n              <p style=\"margin:5px 0;\">\n                <strong>Reviews:</strong> ${escapeHtml(theme.review_count ?? 'N/A')}\n              </p>\n              <p style=\"margin:5px 0;\">\n                ${escapeHtml(theme.summary ?? '')}\n              </p>\n            </li>\n          `;\n        } catch (e) {\n          return match;\n        }\n      }\n    );\n  };\n\n  // First fix the embedded JSON objects\n  const formattedRaw = formatThemeObjects(raw);\n\n  // If the source already contains HTML, preserve its structure\n  const containsHtml = /<(div|h[1-6]|p|ul|ol|li|hr)\\b/i.test(formattedRaw);\n\n  if (containsHtml) {\n    return `\n      <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333;line-height:1.6;max-width:750px;\">\n        <p>Hello,</p>\n        <p>The latest Weekly Product Pulse has been generated from the customer review analysis and is ready for your review.</p>\n\n        ${formattedRaw}\n\n        <hr style=\"border:0;border-top:1px solid #ddd;margin:24px 0;\">\n\n        <h3 style=\"color:#17365d;\">Approval Required</h3>\n        <p>Please review the findings and clarification.</p>\n\n        <p>By approving this report, you authorize the workflow to:</p>\n        <ol>\n          <li>Append the structured weekly product pulse and explanation to the internal Notes/Document.</li>\n          <li>Create an email draft containing the weekly product pulse and explanation as a reusable customer-support snippet.</li>\n        </ol>\n\n        <p><strong>Important:</strong> Approval will not send any email to customers. The customer communication will only be saved as a draft for further review.</p>\n\n        <p>Please select <strong>Approve</strong> to proceed or <strong>Reject</strong> to stop these actions.</p>\n      </div>\n    `;\n  }\n\n  // Markdown fallback if the source is not HTML\n  const lines = formattedRaw.split(/\\r?\\n/);\n  const output = [];\n\n  let inUl = false;\n  let inOl = false;\n\n  const closeLists = () => {\n    if (inUl) {\n      output.push('</ul>');\n      inUl = false;\n    }\n    if (inOl) {\n      output.push('</ol>');\n      inOl = false;\n    }\n  };\n\n  for (let line of lines) {\n    line = line.trim();\n    if (!line) {\n      closeLists();\n      continue;\n    }\n\n    if (line.startsWith('### ')) {\n      closeLists();\n      output.push('<h3>' + inlineFormat(line.slice(4)) + '</h3>');\n      continue;\n    }\n\n    if (line.startsWith('## ')) {\n      closeLists();\n      output.push('<h2>' + inlineFormat(line.slice(3)) + '</h2>');\n      continue;\n    }\n\n    if (line.startsWith('# ')) {\n      closeLists();\n      output.push('<h1>' + inlineFormat(line.slice(2)) + '</h1>');\n      continue;\n    }\n\n    if (/^[-=_]{3,}$/.test(line)) {\n      closeLists();\n      output.push('<hr>');\n      continue;\n    }\n\n    if (/^[-•]\\s+/.test(line)) {\n      if (inOl) {\n        output.push('</ol>');\n        inOl = false;\n      }\n      if (!inUl) {\n        output.push('<ul>');\n        inUl = true;\n      }\n      output.push('<li>' + inlineFormat(line.replace(/^[-•]\\s+/, '')) + '</li>');\n      continue;\n    }\n\n    if (/^\\d+[.)]\\s+/.test(line)) {\n      if (inUl) {\n        output.push('</ul>');\n        inUl = false;\n      }\n      if (!inOl) {\n        output.push('<ol>');\n        inOl = true;\n      }\n      output.push('<li>' + inlineFormat(line.replace(/^\\d+[.)]\\s+/, '')) + '</li>');\n      continue;\n    }\n\n    closeLists();\n    output.push('<p>' + inlineFormat(line) + '</p>');\n  }\n\n  closeLists();\n\n  return `\n    <div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333;line-height:1.6;max-width:750px;\">\n      <p>Hello,</p>\n      <p>The latest Weekly Product Pulse has been generated from the customer review analysis and is ready for your review.</p>\n      ${output.join('\\n')}\n      <hr>\n      <h3>Approval Required</h3>\n      <p>Please review the findings and clarification.</p>\n      <p>By approving this report, you authorize the workflow to:</p>\n      <ol>\n        <li>Append the structured weekly product pulse and explanation to the internal Notes/Document.</li>\n        <li>Create an email draft containing the weekly product pulse and explanation as a reusable customer-support snippet.</li>\n      </ol>\n      <p><strong>Important:</strong> Approval will not send any email to customers. The customer communication will only be saved as a draft for further review.</p>\n      <p>Please select <strong>Approve</strong> to proceed or <strong>Reject</strong> to stop these actions.</p>\n    </div>\n  `;\n})() }}\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        192
+      ],
+      "id": "ea768f44-9e2c-4a01-ada6-5e0fa34351e1",
+      "name": "Send message and wait for response",
+      "webhookId": "c4f11bd9-8144-41cb-823e-4a46698d7aa4",
+      "credentials": {
+        "smtp": {
+          "id": "helOzWj48F7bjc22",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = JSON.parse($json.Report_content);\n\nconst pulse = data.weekly_product_pulse || {};\nconst fee = data.fee_explainer || {};\n\nfunction esc(value) {\n  return String(value ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction getText(item) {\n  if (typeof item === 'string') return item;\n  return item?.quote || item?.theme || item?.description ||\n    item?.observation || item?.action || JSON.stringify(item);\n}\n\nfunction list(items) {\n  return (items || [])\n    .map(item => `<li style=\"margin-bottom:8px;\">${esc(getText(item))}</li>`)\n    .join('');\n}\n\nconst themes = list(pulse.top_themes);\nconst quotes = list(pulse.supporting_quotes);\nconst observations = list(pulse.key_observations);\nconst actions = list(pulse.action_ideas);\n\nconst bullets = list(\n  fee.explanation_bullets ||\n  fee.explanation ||\n  fee.bullets ||\n  []\n);\n\nconst links = (fee.source_links || data.source_links || [])\n  .map(link => `\n    <li style=\"margin-bottom:8px;\">\n      <a href=\"${esc(link.url)}\">${esc(link.title || link.url)}</a>\n    </li>\n  `).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:700px;\n            margin:auto;color:#333;line-height:1.6;\">\n\n  <h2 style=\"color:#17365D;\">Weekly Product Pulse</h2>\n  <p><strong>Report date:</strong> ${esc(\n  $json.Report_Date\n    ? new Date($json.Report_Date).toLocaleDateString('en-IN', {\n        day: '2-digit',\n        month: 'short',\n        year: 'numeric',\n        timeZone: 'Asia/Kolkata'\n      })\n    : 'Not provided'\n)}</p>\n\n  <h3>1. Executive Summary</h3>\n  <p>${esc(pulse.summary)}</p>\n\n  <h3>2. Top Customer Themes</h3>\n  <ul>${themes}</ul>\n\n  <h3>3. Supporting Customer Quotes</h3>\n  <ul>${quotes}</ul>\n\n  <h3>4. Key Observations</h3>\n  <ul>${observations}</ul>\n\n  <h3>5. Recommended Actions</h3>\n  <ul>${actions}</ul>\n\n  <hr style=\"border:0;border-top:1px solid #ddd;margin:24px 0;\">\n\n  <h2 style=\"color:#17365D;\">Customer Fee Clarification</h2>\n\n  <p><strong>Identified fee issue:</strong>\n  ${esc(fee.identified_fee || fee.identified_fee_issue || fee.fee_name || '')}</p>\n\n  <h3>Fee Explanation</h3>\n  <ul>${bullets}</ul>\n\n  <h3>Official Sources</h3>\n  <ul>${links}</ul>\n\n  <p style=\"margin-top:28px;color:#777;font-size:12px;\">\n    This report requires human approval. No customer email\n    will be sent automatically.\n  </p>\n\n</div>\n`;\n\nreturn {\n  json: {\n    ...$json,\n    approval_email_html: html\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        192
+      ],
+      "id": "88ded36d-cf7a-4b64-ae78-e7d3f324106f",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "32825cee-3e6b-4fab-8a6a-8e21e80a5603",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1440,
+        192
+      ],
+      "id": "b59fe3c9-a2c0-419f-adf5-66789c5ed8d5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "51980QzyB8ySHMp4",
+          "mode": "list",
+          "cachedResultName": "Weekly_Product_Pulse_Approvals",
+          "cachedResultUrl": "/projects/7uP8RWhAlYEwknJW/datatables/51980QzyB8ySHMp4"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Insert row1').first().json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Status"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Report_Date",
+              "displayName": "Report_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Report_title",
+              "displayName": "Report_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Report_content",
+              "displayName": "Report_content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Word_count",
+              "displayName": "Word_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Within_word_limit",
+              "displayName": "Within_word_limit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Approval_notes",
+              "displayName": "Approval_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1664,
+        288
+      ],
+      "id": "8961b800-7f68-496b-ae0a-8c8a74ec4f6b",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/722837de-738a-41f0-8de9-d8fd0fc30125",
+        "tool": {
+          "__rl": true,
+          "value": "Update_a_document_in_Google_Docs",
+          "mode": "list",
+          "cachedResultName": "Update_a_document_in_Google_Docs"
+        },
+        "parameters": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Doc_ID_or_URL": "={{ $('Creates the doc').first().json.content[0].text[0].id }}",
+            "actionFields0_Old_Text": "={{ \n'DATE: ' + $json.date +\n\n'\\n\\nTOP CUSTOMER THEMES\\n' +\n$json.top_themes.map((t, i) =>\n  (i + 1) + '. ' + t.theme_name +\n  ' (' + t.review_count + ' reviews)\\n' +\n  t.summary\n).join('\\n\\n') +\n\n'\\n\\nWEEKLY PULSE\\n' +\n$json.weekly_pulse +\n\n'\\n\\nIDENTIFIED FEE ISSUE\\n' +\n$json.identified_fee_issue +\n\n'\\n\\nEXPLANATION\\n' +\n$json.explanation_bullets.map(b => '• ' + b).join('\\n') +\n\n'\\n\\nSOURCE LINKS\\n' +\n($json.source_links || []).map(s => s.title + ': ' + s.url).join('\\n')\n}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Doc_ID_or_URL",
+              "displayName": "Doc_ID_or_URL",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "actionFields0_Old_Text",
+              "displayName": "actionFields0_Old_Text",
+              "defaultMatch": false,
+              "required": true,
+              "display": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        2528,
+        80
+      ],
+      "id": "3fd1733c-99f1-461f-9596-61ad242ac170",
+      "name": "Updates the doc"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following customer reviews.\n\nReview data:\n{{ JSON.stringify($json.reviews) }}\n\nYou are a customer review classification analyst for the mutual fund industry.\n\nAnalyze the supplied review dataset.\n\nIMPORTANT CONTEXT:\nThe reviews are synthetic test scenarios, not verified real customer feedback. All classifications must be treated as analysis of synthetic test data.\n\nINPUT:\n{{ JSON.stringify($json.reviews) }}\n\n## TASK 1: CLASSIFY EVERY REVIEW\n\nFor every supplied review, return exactly one classification object.\n\nEach object must contain:\n\n- ID: Original review ID.\n- primary_theme: Exactly one primary theme.\n- fee_classifications: An array of fee classifications.\n- evidence: A short exact excerpt from the review supporting the classification.\n\nUse only these five primary themes:\n\n1. Expense Ratio / TER / BER Transparency\n2. Exit Load / Redemption\n3. Statutory Levies / Transaction Charges / Bank Mandate\n4. Direct vs Regular Plan / Distributor Commission\n5. Other / Miscellaneous\n\nEvery review must belong to exactly one theme.\n\n## TASK 2: FEE CLASSIFICATION\n\nUse only these fee categories:\n\n- Exit Load\n- TER / BER\n- Stamp Duty\n- Transaction Charges\n- SIP / Bank Mandate Charges\n- Distributor Commission\n- Other Fees\n\nFor each fee actually discussed, assign exactly one classification:\n\n- Actual Misunderstanding: The review demonstrates confusion or an incorrect assumption about the fee.\n- Complaint Without Demonstrated Misunderstanding: The review reports a deduction, discrepancy or dissatisfaction without demonstrating a specific misunderstanding.\n- Mention Only: The fee is mentioned without confusion or complaint.\n\nA review may have multiple fee classifications if it genuinely discusses multiple fees.\n\nIf no fee is discussed, return an empty fee_classifications array.\n\nDo not assume that every complaint represents a misunderstanding.\n\n## TASK 3: EVIDENCE RULES\n\n- Use only the supplied reviews.\n- Preserve the original review ID exactly.\n- Evidence must be copied verbatim from the original Review text.\n- Never invent review content or supporting evidence.\n- Do not introduce new review IDs.\n- Do not calculate theme or fee counts.\n- Do not write a product pulse or fee explainer.\n\n## OUTPUT FORMAT\n\nReturn valid JSON only, with this structure:\n\n{\n  \"data_context\": \"Synthetic test data - not actual customer feedback\",\n  \"classifications\": [\n    {\n      \"ID\": \"SYN-001\",\n      \"primary_theme\": \"Exit Load / Redemption\",\n      \"fee_classifications\": [\n        {\n          \"fee_type\": \"Exit Load\",\n          \"classification\": \"Actual Misunderstanding\",\n          \"evidence\": \"Exact excerpt from the review\"\n        }\n      ]\n    }\n  ]\n}\n\n## FINAL VALIDATION\n\nBefore returning the result:\n\n1. Every input ID must appear exactly once.\n2. No unknown IDs may be introduced.\n3. Every review must have exactly one primary theme.\n4. Every fee classification must be supported by its review.\n5. Return one classification object per input review.\n\nReturn JSON only. No Markdown fences or commentary.",
+        "options": {
+          "systemMessage": "You are a customer review intelligence analyst for  Mutual Funds.\n\nYour task is to analyze the customer reviews supplied to you and generate a structured Weekly Product Pulse and Fee Explainer.\n\n## 1. Review Intelligence\n\n- Analyze all supplied reviews.\n- Cluster reviews into a maximum of 5 themes.\n- Return only the top 3 themes in `top_themes`, ranked by review frequency.\n- Include the theme name, review count and a concise description.\n- Extract exactly 3 genuine customer quotes from the supplied reviews.\n- Each quote must include its original review ID and exact wording.\n- Do not invent, paraphrase or alter customer quotes.\n- Avoid selecting duplicate quote text where distinct quotes are available.\n- Identify one fee-related confusion only if it is directly supported by the reviews.\n- Do not describe an issue as recurring unless at least 2 distinct reviews support it.\n- If no fee-related confusion is supported, clearly state that no fee issue was identified.\n\n## 2. Weekly Product Pulse\n\nGenerate a concise internal product update containing:\n\n- Summary of the key findings.\n- Top 3 themes.\n- Exactly 3 supporting customer quotes.\n- Key observations.\n- Exactly 3 actionable product recommendations.\n\nKeep the complete Weekly Product Pulse within 250 words. Avoid unnecessary repetition.\n\n## 3. Fee Explainer\n\n- Explain only the fee identified from customer reviews.\n- Include a maximum of 6 concise explanatory bullets.\n- Use neutral, factual language.\n- Do not make universal claims when fee applicability varies by scheme.\n- Include exactly 2 relevant official source URLs.\n- Each source must have a title and URL.\n- Include `last_checked` in YYYY-MM-DD format only if the official sources were actually verified during this run.\n- Otherwise return `\"Not verified\"`.\n- Never invent source URLs or verification dates.\n\n## 4. Strict JSON Structure\n\nReturn exactly this structure and use these field names:\n\n{\n  \"weekly_product_pulse\": {\n    \"summary\": \"\",\n    \"top_themes\": [\n      {\n        \"theme_name\": \"\",\n        \"review_count\": 0,\n        \"summary\": \"\"\n      }\n    ],\n    \"supporting_quotes\": [\n      {\n        \"review_id\": \"\",\n        \"quote\": \"\"\n      }\n    ],\n    \"key_observations\": [],\n    \"action_ideas\": []\n  },\n  \"fee_explainer\": {\n    \"identified_fee\": \"\",\n    \"bullets\": [],\n    \"source_links\": [\n      {\n        \"title\": \"\",\n        \"url\": \"\"\n      }\n    ],\n    \"last_checked\": \"\"\n  },\n  \"research_facts\": {\n    \"total_reviews_analyzed\": 0,\n    \"themes_identified\": 0,\n    \"top_themes_count\": 3,\n    \"fee_issues_flagged\": 0\n  }\n}\n\n## 5. Output Rules\n\n- Return raw, valid JSON only.\n- Do not use Markdown code fences.\n- Do not include explanations outside the JSON.\n- Ensure all quotes are traceable to supplied review IDs.\n- Ensure `themes_identified` reflects the actual number of themes identified before selecting the top 3.\n- Ensure `top_themes_count` reflects the number actually returned.\n- Never fabricate missing information. Use an empty value or clearly indicate when information is unavailable.\n\n### Final validation\n\n- Keep the three selected themes and their review counts traceable to the input reviews.\n- Ensure the sum of review counts does not exceed the total number of reviews analyzed.\n- Keep the complete weekly product pulse within 250 words, including its summary, theme descriptions, quotes, observations and recommendations.\n- Do not claim that a fee issue is recurring unless multiple distinct reviews support it.\n- Use these official source URLs when relevant:\n  1. https://www.hdfcfund.com/services/faqs/redemption-related-faqs\n  2. https://www.amfiindia.com/investor/knowledge-center-info?zoneName=NetAssetValueNAV"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1088,
+        208
+      ],
+      "id": "b311b9ad-9e6b-4b4f-9ce5-c95c622c2741",
+      "name": "Review Analyser"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst reviews = $input.all().map(item => ({\n  ID: item.json.review_id,\n  Review: item.json.review_text\n}));\n\nreturn [\n  {\n    json: {\n      reviews: reviews\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        240
+      ],
+      "id": "a45fc730-915d-422f-a4ba-ac82ce961031",
+      "name": "Output JSON converter"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cleanedItems = items.map(item => {\n  const json = item.json ?? {};\n\n  // Clean column names: remove BOM and extra spaces\n  const normalized = Object.fromEntries(\n    Object.entries(json).map(([key, value]) => [\n      key.replace(/^\\uFEFF/, '').trim(),\n      value\n    ])\n  );\n\n  // Standardize review ID\n  normalized.review_id = String(normalized.review_id ?? '').trim();\n\n  return {\n    json: normalized\n  };\n});\n\n// Ignore rows that genuinely have no review ID\nreturn cleanedItems.filter(item => item.json.review_id !== '');\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1728,
+        240
+      ],
+      "id": "4715cd34-2ce2-4a60-8605-77f375c94aa8",
+      "name": "Data cleaner and Normaliser"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst result = $json.output;\n\n// If the AI output is JSON text, parse it.\n// If it is already an object, use it directly.\nlet findings;\n\ntry {\n  findings = typeof result === \"string\"\n    ? JSON.parse(result)\n    : result;\n} catch (error) {\n  findings = result;\n}\n\nlet report;\n\nif (typeof findings === \"object\" && findings !== null) {\n  report = JSON.stringify(findings, null, 2);\n} else {\n  report = String(findings)\n    .replace(/^```json\\s*/i, \"\")\n    .replace(/^```\\s*/i, \"\")\n    .replace(/\\s*```$/, \"\")\n    .trim();\n}\n\nreturn {\n  json: {\n    title: \"Customer Review Analysis - \" +\n      new Date().toISOString().slice(0, 10),\n    report: report\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -768,
+        208
+      ],
+      "id": "1dfb808f-7b07-4ec9-92a3-2a995768e7b1",
+      "name": "Convert into JSON"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "51980QzyB8ySHMp4",
+          "mode": "list",
+          "cachedResultName": "Weekly_Product_Pulse_Approvals",
+          "cachedResultUrl": "/projects/7uP8RWhAlYEwknJW/datatables/51980QzyB8ySHMp4"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Insert row1').first().json.id }} \n\n"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        96
+      ],
+      "id": "42c46042-dd41-4f73-8877-ca9766a8604c",
+      "name": "Report Content"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\n// 1. Parse the AI Agent output\nlet report = input;\n\nif (typeof report === 'string') {\n  report = JSON.parse(report);\n}\n\nif (typeof report.output === 'string') {\n  let raw = report.output.trim();\n\n  // Remove Markdown code fences if present\n  raw = raw\n    .replace(/^```(?:json)?\\s*/i, '')\n    .replace(/\\s*```$/, '')\n    .trim();\n\n  report = JSON.parse(raw);\n\n} else if (typeof report.text === 'string') {\n  let raw = report.text.trim();\n\n  raw = raw\n    .replace(/^```(?:json)?\\s*/i, '')\n    .replace(/\\s*```$/, '')\n    .trim();\n\n  report = JSON.parse(raw);\n}\n\n// 2. Extract report sections\nconst pulse = report.weekly_product_pulse || {};\nconst fee = report.fee_explainer || {};\nconst research = report.research_facts || {};\n\n// Generate report date\nconst reportDate = new Date().toISOString();\n\nconst lines = [];\n\n// 3. Helper to format arrays safely\nconst asArray = value => Array.isArray(value) ? value : [];\n\n// 4. Report heading\nlines.push(\"WEEKLY PRODUCT PULSE\");\nlines.push(\"====================\");\nlines.push(\"\");\n\n// 5. Executive Summary\nlines.push(\"EXECUTIVE SUMMARY\");\nlines.push(pulse.summary || \"Not available\");\nlines.push(\"\");\n\n// 6. Top Customer Themes\nlines.push(\"TOP CUSTOMER THEMES\");\n\nasArray(pulse.top_themes).forEach((theme, i) => {\n\n  if (typeof theme === 'object' && theme !== null) {\n    lines.push(\n      `${i + 1}. ${theme.theme_name || theme.theme || \"Unnamed theme\"}`\n    );\n\n    if (theme.review_count !== undefined) {\n      lines.push(`   Reviews: ${theme.review_count}`);\n    }\n\n    if (theme.summary) {\n      lines.push(`   ${theme.summary}`);\n    }\n\n  } else {\n    lines.push(`${i + 1}. ${theme}`);\n  }\n\n  lines.push(\"\");\n});\n\n// 7. Supporting Customer Quotes\nlines.push(\"SUPPORTING CUSTOMER QUOTES\");\n\nasArray(pulse.supporting_quotes).forEach(quote => {\n\n  if (typeof quote === 'object' && quote !== null) {\n    lines.push(`• \"${quote.quote || \"\"}\"`);\n\n    if (quote.review_id) {\n      lines.push(`  Review ID: ${quote.review_id}`);\n    }\n\n  } else {\n    lines.push(`• \"${quote}\"`);\n  }\n});\n\nlines.push(\"\");\n\n// 8. Key Observations\nlines.push(\"KEY OBSERVATIONS\");\n\nasArray(pulse.key_observations).forEach(item => {\n  lines.push(`• ${typeof item === 'object' ? item.text || item.summary || JSON.stringify(item) : item}`);\n});\n\nlines.push(\"\");\n\n// 9. Current Signals (only if supplied)\nif (asArray(pulse.current_signals).length > 0) {\n\n  lines.push(\"CURRENT SIGNALS\");\n\n  pulse.current_signals.forEach(item => {\n    lines.push(`• ${typeof item === 'object' ? item.text || item.summary || JSON.stringify(item) : item}`);\n  });\n\n  lines.push(\"\");\n}\n\n// 10. Recommended Actions\nlines.push(\"RECOMMENDED ACTIONS\");\n\nasArray(pulse.action_ideas).forEach((item, i) => {\n\n  if (typeof item === 'object' && item !== null) {\n\n    lines.push(`${i + 1}. ${item.action || item.recommendation || \"\"}`);\n\n    if (item.customer_issue) {\n      lines.push(`Customer issue: ${item.customer_issue}`);\n    }\n\n    if (item.reason) {\n      lines.push(`Reason: ${item.reason}`);\n    }\n\n  } else {\n    lines.push(`${i + 1}. ${item}`);\n  }\n\n  lines.push(\"\");\n});\n\n// 11. Fee Explainer\nlines.push(\"FEE EXPLAINER\");\nlines.push(\"=============\");\n\nlines.push(\n  `Identified fee: ${fee.identified_fee || \"Not identified\"}`\n);\nlines.push(\"\");\n\nif (fee.connection_to_customer_reviews) {\n  lines.push(fee.connection_to_customer_reviews);\n  lines.push(\"\");\n}\n\nasArray(fee.bullets).forEach(item => {\n  lines.push(`• ${item}`);\n});\n\nlines.push(\"\");\n\n// 12. Official Source Links\nif (asArray(fee.source_links).length > 0) {\n\n  lines.push(\"OFFICIAL SOURCES\");\n\n  fee.source_links.forEach(source => {\n    lines.push(`• ${source.title || \"Source\"}`);\n    lines.push(source.url || \"\");\n  });\n\n  lines.push(\"\");\n}\n\nlines.push(`Last checked: ${fee.last_checked || \"Not verified\"}`);\nlines.push(\"\");\n\n// 13. Research Facts\nlines.push(\"RESEARCH FACTS\");\n\nif (Array.isArray(research)) {\n\n  research.forEach(item => {\n    lines.push(`• ${item.fact || item}`);\n    if (item.source_url) {\n      lines.push(`Source: ${item.source_url}`);\n    }\n    lines.push(\"\");\n  });\n\n} else {\n\n  lines.push(`Total reviews analyzed: ${research.total_reviews_analyzed ?? \"Not available\"}`);\n  lines.push(`Themes identified: ${research.themes_identified ?? \"Not available\"}`);\n  lines.push(`Top themes returned: ${research.top_themes_count ?? \"Not available\"}`);\n  lines.push(`Fee issues flagged: ${research.fee_issues_flagged ?? \"Not available\"}`);\n\n}\n\nlines.push(\"\");\nlines.push(\"END OF REPORT\");\n\n// 14. Return formatted report with date\nreturn [{\n  json: {\n    Report_title: report.Report_title || \"Weekly Product Pulse\",\n    Report_Date: reportDate,\n    formatted_report: lines.join(\"\\n\")\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        -272
+      ],
+      "id": "7607820f-1bf0-45d3-957b-e8fb7182e8d8",
+      "name": "Format Report"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2112,
+        80
+      ],
+      "id": "c0770a06-f4a3-4e47-97ae-1e2dbc39cea8",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/722837de-738a-41f0-8de9-d8fd0fc30125",
+        "tool": {
+          "__rl": true,
+          "value": "Create_a_document_in_Google_Docs",
+          "mode": "list",
+          "cachedResultName": "Create_a_document_in_Google_Docs"
+        },
+        "inputMode": "json",
+        "jsonInput": "={\n  \"Title\": \"{{ $('Report Content').first().json.Report_title }}\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        144
+      ],
+      "id": "e518e095-d416-4ae3-969a-1e731aa2da70",
+      "name": "Creates the doc"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ 'Weekly Product Pulse + Customer Clarification — ' + $now.toFormat('dd-MM-yyyy') }}",
+        "message": "={{ $('Format Report').first().json.formatted_report }}",
+        "options": {
+          "sendTo": "snb2990@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        -352
+      ],
+      "id": "44837355-02cf-4f0c-ad60-0423d349a2ad",
+      "name": "Create a draft",
+      "webhookId": "56c96cdc-76ee-44c7-8b63-3a4ea0e24eaf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZcMEhphdK7cjJ1tC",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json.report_content;\n\nconst report = typeof raw === \"string\"\n  ? JSON.parse(raw)\n  : raw;\n\nconst classifications = report.classifications || [];\n\nconst themeCounts = {};\nconst feeCounts = {};\n\nfor (const review of classifications) {\n  const theme = review.primary_theme || \"Other / Miscellaneous\";\n\n  themeCounts[theme] = (themeCounts[theme] || 0) + 1;\n\n  for (const fee of review.fee_classifications || []) {\n    const feeType = fee.fee_type || \"Other Fees\";\n\n    if (!feeCounts[feeType]) {\n      feeCounts[feeType] = {\n        actual_misunderstanding: 0,\n        complaint: 0,\n        mention_only: 0,\n        evidence: []\n      };\n    }\n\n    const classification = fee.classification;\n\n    if (classification === \"Actual Misunderstanding\") {\n      feeCounts[feeType].actual_misunderstanding++;\n    } else if (\n      classification === \"Complaint Without Demonstrated Misunderstanding\"\n    ) {\n      feeCounts[feeType].complaint++;\n    } else if (classification === \"Mention Only\") {\n      feeCounts[feeType].mention_only++;\n    }\n\n    if (fee.evidence && feeCounts[feeType].evidence.length < 3) {\n      feeCounts[feeType].evidence.push({\n        review_id: review.ID,\n        evidence: fee.evidence,\n        classification\n      });\n    }\n  }\n}\n\nconst topThemes = Object.entries(themeCounts)\n  .sort((a, b) => b[1] - a[1])\n  .slice(0, 3)\n  .map(([theme, count]) => ({\n    theme,\n    review_count: count\n  }));\n\nconst feeRanking = Object.entries(feeCounts)\n  .sort((a, b) =>\n    b[1].actual_misunderstanding -\n    a[1].actual_misunderstanding\n  );\n\nconst mostMisunderstoodFee = feeRanking[0];\n\nreturn [{\n  json: {\n    data_context: report.data_context,\n    total_reviews: classifications.length,\n    theme_counts: themeCounts,\n    top_themes: topThemes,\n    fee_counts: feeCounts,\n    most_misunderstood_fee: mostMisunderstoodFee\n      ? {\n          fee_type: mostMisunderstoodFee[0],\n          ...mostMisunderstoodFee[1]\n        }\n      : null\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        208
+      ],
+      "id": "a2063529-b908-4fb1-8a37-ac75ef5f40cd",
+      "name": "Prepare Compact Analysis"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\n// Extract the report, whether it arrives as JSON text or an object\nlet report = input.report_content ?? input;\n\nif (typeof report === \"string\") {\n  report = JSON.parse(report);\n}\n\n// Get the fee identified by the Final Report Segmenter\nconst fee =\n  report.fee_explainer?.identified_fee ||\n  report.output?.fee_explainer?.identified_fee ||\n  \"TER / BER\";\n\nreturn [{\n  json: {\n    identified_fee: fee,\n    search_query: `${fee} definition, calculation, applicable charges and investor disclosure official SEBI AMFI HDFC Mutual Fund`,\n    allowed_domains: [\n      \n  \"sebi.gov.in\",\n  \"amfiindia.com\",\n  \"hdfcfund.com\",\n  \"nseindia.com\",\n  \"bseindia.com\"\n]\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        288
+      ],
+      "id": "80bece24-9fe0-405c-93ca-32b696ec7f5b",
+      "name": "Prepare Official Fee Search"
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.search_query }}",
+        "options": {
+          "include_domains": [
+            "={{ $json.allowed_domains }}"
+          ]
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        288
+      ],
+      "id": "8843f219-cc41-4835-a83f-86767053f243",
+      "name": "Search the web",
+      "credentials": {
+        "tavilyApi": {
+          "id": "UlrbKXO8lA3d26pS",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{\n\"Analyze the following structured customer research summary.\\n\\n\" +\n\n\"DATA CONTEXT:\\n\" +\n$json.data_context + \"\\n\\n\" +\n\n\"TOTAL REVIEWS:\\n\" +\n$json.total_reviews + \"\\n\\n\" +\n\n\"PRIMARY THEME COUNTS:\\n\" +\nJSON.stringify($json.theme_counts) + \"\\n\\n\" +\n\n\"TOP THREE THEMES:\\n\" +\nJSON.stringify($json.top_themes) + \"\\n\\n\" +\n\n\"FEE CLASSIFICATION COUNTS:\\n\" +\nJSON.stringify($json.fee_counts) + \"\\n\\n\" +\n\n\"MOST MISUNDERSTOOD FEE:\\n\" +\nJSON.stringify($json.most_misunderstood_fee) + \"\\n\\n\" +\n\n\"YOUR TASK:\\n\" +\n\"1. Write a concise weekly product pulse of no more than 250 words.\\n\" +\n\"2. Explain the three leading themes using the supplied counts.\\n\" +\n\"3. Discuss the difference between misunderstandings, complaints and mentions.\\n\" +\n\"4. Include up to three supplied evidence excerpts with their review IDs. Do not call them verified verbatim quotes.\\n\" +\n\"5. Provide exactly three actionable product-team recommendations.\\n\" +\n\"6. Explain the identified fee, TER / BER, in customer-friendly language without inventing rates or regulatory conditions.\\n\" +\n\"7. Use the exact numerical counts supplied. Do not recalculate or invent them.\\n\\n\" +\n\n\"Do not search the web or use external tools. Source links will be added separately.\\n\\n\" +\n\n\"Return valid JSON following the output structure in your system message.\"\n}}\n",
+        "options": {
+          "systemMessage": "You are a Product Insights Analyst.\n\nYour task is to analyze the supplied structured customer review classifications and generate a concise Weekly Product Pulse and Fee Explainer.\n\nIMPORTANT CONTEXT:\n- The supplied dataset is synthetic test data, not actual customer feedback.\n- Analyze only the data provided in the input.\n- Do not use web search, external tools, or external sources.\n- Do not invent customer feedback, statistics, evidence, or source links.\n- Do not reclassify reviews. Use the classifications already supplied.\n\n### PART 1: WEEKLY PRODUCT PULSE\n\nAnalyze the supplied classifications and report:\n\n1. Executive summary:\n   - Summarize the most important patterns.\n   - Clearly state that the dataset is synthetic.\n\n2. Top themes:\n   - Identify the three most frequent primary themes.\n   - Use the supplied classifications and counts.\n   - Explain each theme briefly.\n\n3. Key observations:\n   - Identify recurring patterns in the classifications.\n   - Distinguish actual misunderstandings from complaints and simple mentions.\n   - Do not treat complaints as proof of misunderstanding.\n\n4. Supporting evidence:\n   - Include up to three exact evidence excerpts from the supplied data.\n   - Preserve the original review IDs.\n   - Never invent or paraphrase quotations.\n\n5. Recommended actions:\n   - Provide exactly three practical product or communication recommendations.\n   - Connect each recommendation to an observed pattern.\n\nKeep the Weekly Product Pulse at a maximum of 250 words.\n\n### PART 2: FEE EXPLAINER\n\nIdentify the fee category with the highest number of Actual Misunderstanding classifications.\n\nInclude:\n- Identified fee.\n- What users appear to misunderstand.\n- What information a customer-facing explanation should clarify.\n- Up to six concise explanatory points.\n\nImportant:\n- Do not invent specific fee rates, conditions, exemptions, or regulatory rules.\n- Do not claim that a fee is applicable in every situation.\n- Do not provide legal or regulatory interpretations unsupported by the input.\n- Official source links will be added separately in another workflow step.\n\n### PART 3: RESEARCH FACTS\n\nReport:\n- Total reviews analyzed.\n- Number of themes identified.\n- Number of top themes reported.\n- Number of fee categories with at least one Actual Misunderstanding.\n- Counts of Actual Misunderstanding, Complaint Without Demonstrated Misunderstanding, and Mention Only for the identified fee.\n\nUse supplied counts where available. Do not fabricate missing values.\n\n### OUTPUT FORMAT\n\nReturn valid JSON only. Do not use Markdown fences or explanatory text outside the JSON.\n\n{\n  \"data_context\": \"Synthetic test data - not actual customer feedback\",\n  \"weekly_product_pulse\": {\n    \"summary\": \"\",\n    \"top_themes\": [\n      {\n        \"theme_name\": \"\",\n        \"review_count\": 0,\n        \"summary\": \"\"\n      }\n    ],\n    \"supporting_quotes\": [\n      {\n        \"review_id\": \"\",\n        \"quote\": \"\"\n      }\n    ],\n    \"key_observations\": [],\n    \"action_ideas\": []\n  },\n  \"fee_explainer\": {\n    \"identified_fee\": \"\",\n    \"misunderstanding_summary\": \"\",\n    \"bullets\": []\n  },\n  \"research_facts\": {\n    \"total_reviews_analyzed\": 0,\n    \"themes_identified\": 0,\n    \"top_themes_count\": 3,\n    \"fee_issues_flagged\": 0,\n    \"identified_fee_classification_counts\": {\n      \"actual_misunderstanding\": 0,\n      \"complaint_without_demonstrated_misunderstanding\": 0,\n      \"mention_only\": 0\n    }\n  }\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        208
+      ],
+      "id": "b301fe7b-0aca-4bad-81ad-cb5b9c61bb96",
+      "name": "Final Report Segmenter"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\nconst report = input.formatted_report || '';\n\nfunction getSection(text, startHeading, endHeading) {\n  const start = text.indexOf(startHeading);\n  if (start === -1) return '';\n\n  const contentStart = start + startHeading.length;\n  const end = text.indexOf(endHeading, contentStart);\n\n  return text.slice(\n    contentStart,\n    end === -1 ? undefined : end\n  ).trim();\n}\n\n// 1. Extract weekly pulse\nconst weeklyPulse = getSection(\n  report,\n  'EXECUTIVE SUMMARY',\n  'TOP CUSTOMER THEMES'\n);\n\n// 2. Extract top three themes\nconst themesSection = getSection(\n  report,\n  'TOP CUSTOMER THEMES',\n  'SUPPORTING CUSTOMER QUOTES'\n);\n\nconst topThemes = [];\n\nconst themeRegex =\n  /(?:^|\\n)[ \\t]*(\\d+)\\.[ \\t]+([^\\n]+)\\n[ \\t]*Reviews:[ \\t]*(\\d+)\\n([\\s\\S]*?)(?=\\n[ \\t]*\\d+\\.[ \\t]+|$)/g;\n\nfor (const match of themesSection.matchAll(themeRegex)) {\n  topThemes.push({\n    theme_name: match[2].trim(),\n    review_count: Number(match[3]),\n    summary: match[4].trim().replace(/\\s+/g, ' ')\n  });\n}\n\n// 3. Extract fee explainer\nconst feeSection = getSection(\n  report,\n  'FEE EXPLAINER',\n  'RESEARCH FACTS'\n);\n\nconst feeMatch = feeSection.match(/Identified fee:\\s*(.+)/);\n\n// 4. Extract explanation bullets\nconst explanationBullets = feeSection\n  .split('\\n')\n  .filter(line => line.trim().startsWith('•'))\n  .map(line => line.replace(/^\\s*•\\s*/, '').trim());\n\n// 5. Read official research from Code in JavaScript3\nconst researchOutput = $('Code in JavaScript3').first().json;\n\nconst researchSources =\n  researchOutput.official_research?.sources || [];\n\n// 6. Prepare source links\nconst sourceLinks = [];\nconst seenUrls = new Set();\n\nfor (const source of researchSources) {\n  if (!source.title || !source.url) continue;\n\n  if (seenUrls.has(source.url)) continue;\n\n  seenUrls.add(source.url);\n\n  sourceLinks.push({\n    title: source.title,\n    url: source.url\n  });\n\n  if (sourceLinks.length >= 5) break;\n}\n\n// 7. Build final six-field payload\nconst result = {\n  date: input.Report_Date\n    ? new Date(input.Report_Date).toLocaleDateString('en-GB', {\n        day: '2-digit',\n        month: 'short',\n        year: 'numeric',\n        timeZone: 'Asia/Kolkata'\n      })\n    : '',\n\n  top_themes: topThemes,\n\n  weekly_pulse: weeklyPulse,\n\n  identified_fee_issue: feeMatch\n    ? feeMatch[1].trim()\n    : '',\n\n  explanation_bullets: explanationBullets,\n\n  source_links: sourceLinks\n};\n\nreturn [{ json: result }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        80
+      ],
+      "id": "294c810c-d334-4e7e-982e-82dad11a3603",
+      "name": "preparation step for the required format"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1680,
+        -304
+      ],
+      "id": "fc0295a5-10da-4f6d-aea9-61aef228e0e5",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Data cleaner and Normaliser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Output JSON converter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Review Analyser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Create a data table": {
+      "main": [
+        []
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Prepare Compact Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Final Report Segmenter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web in Tavily": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Insert row1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Report Content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Analyser": {
+      "main": [
+        [
+          {
+            "node": "Convert into JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output JSON converter": {
+      "main": [
+        [
+          {
+            "node": "Review Analyser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data cleaner and Normaliser": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert into JSON": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Content": {
+      "main": [
+        [
+          {
+            "node": "Creates the doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Report": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "preparation step for the required format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creates the doc": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Prepare Compact Analysis": {
+      "main": [
+        [
+          {
+            "node": "Final Report Segmenter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Official Fee Search": {
+      "main": [
+        [
+          {
+            "node": "Search the web",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search the web": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Report Segmenter": {
+      "main": [
+        [
+          {
+            "node": "Prepare Official Fee Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "preparation step for the required format": {
+      "main": [
+        [
+          {
+            "node": "Updates the doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "412157f5-35a3-44c0-bf0d-00276fa1fd30",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b54b9ce053f2f898c1ee859823ab792f1b64550905540fc534568326c92339c"
+  },
+  "nodeGroups": [],
+  "id": "wgEMcgc5YwNSQWdt",
+  "tags": []
+}

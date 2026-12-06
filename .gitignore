@@ -1,0 +1,19 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and secrets
+credentials.json
+client_secret.json
+token.json
+secrets/
+*.pem
+*.key
+
+# Dependencies and temporary files
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+Thumbs.db

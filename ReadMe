@@ -1,0 +1,99 @@
+# Product Pulse
+
+## AI-Powered Customer Feedback Intelligence for Mutual Funds
+
+### Project Overview
+
+Product Pulse is an AI-powered workflow designed to transform raw customer feedback into structured product insights and actionable recommendations across the mutual fund industry.
+
+The system analyses customer reviews, identifies recurring problems, detects customer confusion around fees and charges, and generates a weekly product intelligence report.
+
+It aims to help Product Managers and product teams understand customer sentiment, identify friction points, and make data-informed decisions.
+
+### Problem Statement
+
+Mutual fund companies receive customer feedback from multiple sources, but manually analysing large volumes of reviews is time-consuming.
+
+Important recurring problems, usability issues, and customer misunderstandings can easily go unnoticed.
+
+Product Pulse automates the process of converting unstructured customer feedback into actionable product intelligence.
+
+### Key Features
+
+- **Review Processing:** Imports customer reviews from CSV files.
+- **Data Cleaning:** Normalises review records and removes duplicates.
+- **AI-Powered Categorisation:** Identifies recurring customer issues and groups reviews into themes.
+- **Sentiment and Theme Analysis:** Highlights significant customer pain points.
+- **Customer Voice:** Extracts supporting quotes from actual reviews.
+- **Fee Explainer:** Identifies recurring confusion around mutual fund fees and charges and generates standardised explanations.
+- **Weekly Product Pulse:** Generates a structured internal report with key findings and recommended actions.
+- **Approval Workflow:** Introduces human approval before sharing generated outputs.
+- **MCP Integration:** Connects workflow automation with external tools such as Google Docs.
+
+### Technology Stack
+
+- n8n
+- Docker
+- Google Gemini API
+- AI Agents
+- Model Context Protocol (MCP)
+- Google Docs
+- Gmail
+- CSV Data Processing
+- GitHub
+
+### Project Architecture
+
+The project consists of two primary workflows:
+
+1. **Main Workflow:** Processes customer feedback, performs AI-powered analysis, generates the Weekly Product Pulse and prepares outputs for approval.
+2. **MCP Server Workflow:** Provides the integration layer for approved actions involving external applications such as Google Docs.
+
+### Repository Structure
+
+```text
+Product-Pulse/
+│
+├── workflows/
+│   ├── main-workflow.json
+│   └── mcp-server-workflow.json
+│
+├── documentation/
+│
+├── sample-data/
+│
+├── README.md
+└── .gitignore
+```
+
+### Getting Started
+
+1. Install Docker and run an n8n instance.
+2. Import the exported workflow JSON files into n8n.
+3. Configure the required AI model credentials.
+4. Configure external application credentials and integrations.
+5. Review workflow settings and execute the main workflow.
+
+### Learning Outcomes
+
+This project provided practical experience with:
+
+- Building AI-powered automation workflows.
+- Designing multi-agent AI systems.
+- Processing and analysing unstructured customer feedback.
+- Integrating LLMs into product operations.
+- Implementing human approval mechanisms.
+- Understanding and implementing MCP-based integrations.
+- Working with Docker, APIs, OAuth and third-party services.
+
+### Project Objective
+
+To demonstrate how AI-powered automation can reduce manual product research effort and help mutual fund product teams turn customer feedback into actionable product decisions.
+
+---
+
+**Project Name:** Product Pulse
+
+**Project Category:** Product Management | AI Automation | Customer Intelligence
+
+**Status:** Working prototype

@@ -1,0 +1,108 @@
+{
+  "name": "MCP Server for Product Pulse",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "722837de-738a-41f0-8de9-d8fd0fc30125"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b626d1a9-e6ec-4635-aa26-7dd2b49c4390",
+      "name": "MCP Server Trigger",
+      "webhookId": "722837de-738a-41f0-8de9-d8fd0fc30125"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a document in GoogleCreate a new Google Doc for an approved weekly product pulse report. The document title should include the report date. Docs",
+        "folderId": "1mbTzzQCUFF8GLZJq9zEXw0PJ0Ad-y8kC",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', `Create a title in this format: Weekly Product Pulse — [actual report date]`, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        208
+      ],
+      "id": "a7d10989-b831-4114-968f-2d8e0a828fab",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "WOJbQwCL7VU7saL3",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $fromAI('Doc_ID_or_URL', `Use the document ID returned by the Create Document tool.\nPass the exact ID to update the document created earlier.`, 'string') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Old_Text', `The complete weekly product pulse report to append to the Google Doc.`, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        288,
+        192
+      ],
+      "id": "86b12c23-30bf-4217-9441-8ea06f625965",
+      "name": "Update a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "WOJbQwCL7VU7saL3",
+          "name": "Google Docs account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "52c7ffdd-6ef7-4b66-a07e-0c4e19f25cd9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b54b9ce053f2f898c1ee859823ab792f1b64550905540fc534568326c92339c"
+  },
+  "nodeGroups": [],
+  "id": "MrZzG9IqUkmoIBm2",
+  "tags": []
+}
